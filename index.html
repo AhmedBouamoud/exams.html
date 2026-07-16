@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fb8500">
+<title>رحلة الحنان — جارٍ التحميل</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(145deg,#fff7ed,#ecfeff);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#243041}.box{width:min(90%,520px);background:#fff;padding:30px;border-radius:28px;box-shadow:0 20px 70px #fb850033;text-align:center;border:1px solid #fed7aa}.bus{font-size:64px}.bar{height:14px;background:#f1f5f9;border-radius:99px;overflow:hidden;margin:20px 0}.fill{height:100%;width:10%;background:linear-gradient(90deg,#fb8500,#2ec4b6);transition:width .25s}.msg{font-weight:800}.small{color:#64748b;font-size:14px;line-height:1.7}button{border:0;border-radius:14px;padding:12px 20px;background:#fb8500;color:white;font-weight:800;cursor:pointer;display:none;margin:14px auto 0}
+</style>
+</head>
+<body>
+<main class="box"><div class="bus">🚌✨</div><h1>رحلة الحنان</h1><p class="msg" id="msg">نجهّز محطات الرحلة…</p><div class="bar"><div class="fill" id="fill"></div></div><p class="small">يتم تحميل المشروع التعليمي المستقل لأول مرة فقط.</p><button id="retry" onclick="location.reload()">إعادة المحاولة</button></main>
+<script>
+(async()=>{
+ const msg=document.getElementById('msg'),fill=document.getElementById('fill'),retry=document.getElementById('retry');
+ try{
+  const parts=[];
+  for(let i=1;i<=4;i++){
+   msg.textContent=`تحميل جزء ${i} من 4…`; fill.style.width=(i*15)+'%';
+   const r=await fetch(`payload/part${i}.b64`,{cache:'no-store'}); if(!r.ok)throw new Error('تعذر تحميل ملفات المشروع'); parts.push((await r.text()).trim());
+  }
+  msg.textContent='فتح التطبيق…'; fill.style.width='78%';
+  const b64=parts.join(''),raw=atob(b64),zip=new Uint8Array(raw.length); for(let i=0;i<raw.length;i++)zip[i]=raw.charCodeAt(i);
+  const view=new DataView(zip.buffer); let eocd=-1;
+  for(let i=zip.length-22;i>=Math.max(0,zip.length-65557);i--){if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+  if(eocd<0)throw new Error('حزمة غير صالحة');
+  const count=view.getUint16(eocd+10,true),cdOffset=view.getUint32(eocd+16,true),decoder=new TextDecoder(); let p=cdOffset,html=null;
+  for(let n=0;n<count;n++){
+   if(view.getUint32(p,true)!==0x02014b50)throw new Error('فشل قراءة الحزمة');
+   const method=view.getUint16(p+10,true),csize=view.getUint32(p+20,true),nlen=view.getUint16(p+28,true),xlen=view.getUint16(p+30,true),clen=view.getUint16(p+32,true),local=view.getUint32(p+42,true),name=decoder.decode(zip.slice(p+46,p+46+nlen));
+   if(name==='index.html'){
+    const ln=view.getUint16(local+26,true),lx=view.getUint16(local+28,true),start=local+30+ln+lx,compressed=zip.slice(start,start+csize);
+    if(method===0)html=decoder.decode(compressed);
+    else if(method===8){const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));html=decoder.decode(await new Response(stream).arrayBuffer());}
+    else throw new Error('صيغة ضغط غير مدعومة');
+    break;
+   }
+   p+=46+nlen+xlen+clen;
+  }
+  if(!html)throw new Error('لم يُعثر على التطبيق');
+  fill.style.width='100%'; msg.textContent='انطلقت الرحلة!';
+  document.open();document.write(html);document.close();
+ }catch(e){console.error(e);msg.textContent='تعذر فتح الرحلة';fill.style.width='100%';fill.style.background='#ef4444';retry.style.display='block';document.querySelector('.small').textContent=e.message+' — حاول إعادة التحميل.';}
+})();
+</script>
+</body></html>
