@@ -1,0 +1,13 @@
+{
+  "name": "رحلة الحنان — الاستعداد للامتحان الإشهادي",
+  "short_name": "رحلة الحنان",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff7ed",
+  "theme_color": "#fb8500",
+  "lang": "ar",
+  "dir": "rtl",
+  "description": "تطبيق مراجعة ذكي للسادس ابتدائي يعمل دون إنترنت.",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
